@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, lt, lte, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, lte, type SQL } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/index";
 import { devices, soilTelemetry } from "@/db/schema";
@@ -44,9 +44,9 @@ export async function GET(request: Request) {
       return apiError("Invalid filters. Check device_id, ISO timestamps, page and page_size.", 400);
     }
 
-    const conditions: SQL[] = [eq(soilTelemetry.deviceId, soilTelemetry.deviceId)];
+    const conditions: SQL[] = [];
     // Account-wide scope: telemetry is visible only for devices owned by the API-key owner.
-    conditions.push((await import("drizzle-orm")).inArray(soilTelemetry.deviceId, deviceScope(auth.userId)));
+    conditions.push(inArray(soilTelemetry.deviceId, deviceScope(auth.userId)));
     if (deviceId) conditions.push(eq(soilTelemetry.deviceId, deviceId));
     if (startAt) conditions.push(gte(soilTelemetry.createdAt, startAt));
     if (endAt) conditions.push(lte(soilTelemetry.createdAt, endAt));

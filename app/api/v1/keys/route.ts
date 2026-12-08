@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/index";
